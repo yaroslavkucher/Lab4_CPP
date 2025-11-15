@@ -8,25 +8,10 @@
 #include <chrono>
 #include <format>
 
-/**
- * @brief Thread-safe data structure with 2 fields.
- *
- * This structure is optimized for Variant 2.
- * It uses two separate mutexes, one for each data field, to allow
- * concurrent operations on different fields.
- *
- * The string conversion operator needs a consistent snapshot, so it locks
- * 'both' mutexes using std::scoped_lock to prevent deadlocks.
- */
 class OptimizedDataStructure {
 public:
     OptimizedDataStructure() : data(2, 0) {}
 
-    /**
-     * @brief Reads the value from a specific field.
-     * @param index The field index (0 or 1).
-     * @return The value of the field.
-     */
     int read(int index) {
         if (index == 0) {
             std::lock_guard<std::mutex> lock(mutex0_);
@@ -38,11 +23,6 @@ public:
         }
     }
 
-    /**
-     * @brief Writes a value to a specific field.
-     * @param index The field index (0 or 1).
-     * @param value The new value to write.
-     */
     void write(int index, int value) {
         if (index == 0) {
             std::lock_guard<std::mutex> lock(mutex0_);
@@ -54,11 +34,6 @@ public:
         }
     }
 
-    /**
-     * @brief Returns a string representation of the entire structure.
-     * This operation locks *both* fields to ensure a consistent snapshot.
-     * @return A string like "[field0=X, field1=Y]".
-     */
     explicit operator std::string() {
         std::scoped_lock lock(mutex0_, mutex1_);
 
@@ -71,11 +46,6 @@ private:
     std::mutex mutex1_;
 };
 
-/**
- * @brief Executes a sequence of commands from a file on the data structure.
- * @param ds Reference to the thread-safe data structure.
- * @param filename The file to read commands from.
- */
 void execute_commands(OptimizedDataStructure& ds, const std::string& filename) {
     std::ifstream file(filename);
     if (!file.is_open()) {
@@ -106,13 +76,6 @@ void execute_commands(OptimizedDataStructure& ds, const std::string& filename) {
     }
 }
 
-/**
- * @brief Runs a multi-threaded test scenario.
- * @param test_name Name of the test (e.g., "Scenario A").
- * @param file_prefix The prefix for the command files ("a", "b", or "c").
- * @param num_threads The number of threads to run (1, 2, or 3).
- * @return The duration of the test in milliseconds.
- */
 double run_test(const std::string& test_name, const std::string& file_prefix, int num_threads) {
     OptimizedDataStructure ds;
     std::vector<std::thread> threads;

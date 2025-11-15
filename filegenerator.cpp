@@ -4,12 +4,6 @@
 #include <fstream>
 #include <random>
 
-/**
- * @brief Generates a file with random operations based on given weights.
- * @param filename The name of the file to create.
- * @param weights A vector of probabilities for [read 0, write 0, read 1, write 1, string].
- * @param num_operations Total number of operations to write to the file.
- */
 void generate_file(const std::string& filename, const std::vector<double>& weights, int num_operations) {
     std::ofstream file(filename);
     if (!file.is_open()) {
@@ -28,13 +22,6 @@ void generate_file(const std::string& filename, const std::vector<double>& weigh
     }
 }
 
-/**
- * @brief Generates sets of files for multiple threads.
- * @param prefix "a", "b", or "c"
- * @param weights The probability weights for operations.
- * @param num_threads Number of files to generate (1, 2, or 3).
- * @param num_ops_per_file Operations per file.
- */
 void generate_all_files(const std::string& prefix, const std::vector<double>& weights, int num_threads, int num_ops_per_file) {
     for (int i = 0; i < num_threads; ++i) {
         std::string filename = prefix + "_" + std::to_string(i) + ".txt";
